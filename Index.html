@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis</title>
+<style>
+  body { font-family: sans-serif; background: #0b1020; color: #e8ecff; text-align: center; padding: 24px; }
+  h1 { margin-bottom: 4px; }
+  #mic { width: 120px; height: 120px; border-radius: 50%; border: none; font-size: 48px; background: #3b5bff; color: white; margin: 24px 0; }
+  #mic.on { background: #e53935; }
+  #log { text-align: left; max-width: 480px; margin: 0 auto; font-size: 16px; line-height: 1.6; }
+  #log a { color: #7fb2ff; }
+</style>
+</head>
+<body>
+  <h1>Jarvis</h1>
+  <p>Mic nokku, tarvata matladu</p>
+  <button id="mic">🎤</button>
+  <div id="log"></div>
+
+<script>
+const log = document.getElementById("log");
+const micBtn = document.getElementById("mic");
+
+function addLine(who, text) {
+  log.innerHTML += "<div><b>" + who + ":</b> " + text + "</div>";
+}
+
+function speak(text) {
+  addLine("Jarvis", text);
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US";
+  speechSynthesis.speak(u);
+}
+
+function openLink(url, label) {
+  log.innerHTML += '<div><a href="' + url + '" target="_blank">' + label + "</a></div>";
+  window.open(url, "_blank");
+}
+
+function handle(command) {
+  if (command.includes("time")) {
+    speak("The time is " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+  } else if (command.includes("date") || command.includes("today")) {
+    speak("Today is " + new Date().toDateString());
+  } else if (command.includes("youtube")) {
+    speak("Opening YouTube");
+    openLink("https://www.youtube.com", "Open YouTube");
+  } else if (command.includes("google")) {
+    speak("Opening Google");
+    openLink("https://www.google.com", "Open Google");
+  } else if (command.includes("search")) {
+    const q = command.replace("search", "").trim();
+    speak("Searching for " + q);
+    openLink("https://www.google.com/search?q=" + encodeURIComponent(q), "Search: " + q);
+  } else if (command.includes("bye")) {
+    speak("Goodbye Geethasri");
+  } else {
+    speak("Sorry, I did not understand that");
+  }
+}
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+if (!SR) {
+  addLine("Jarvis", "Ee browser lo voice support ledu. Chrome use cheyyi.");
+} else {
+  const rec = new SR();
+  rec.lang = "en-US";
+  rec.onstart = () => micBtn.classList.add("on");
+  rec.onend = () => micBtn.classList.remove("on");
+  rec
